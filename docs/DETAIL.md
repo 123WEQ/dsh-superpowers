@@ -15,8 +15,11 @@ systematic debugging, code review, and an honest finish.
 - **A bootstrap** in the system prompt: the rule that a matching skill is loaded before
   any response, the one-percent test, the priority order, the red-flag table, and the
   mapping from skill actions to DSH tools.
-- **软件应用开发** — a workspace (project directory) in the left sidebar, created once
-  when the plugin is ready, where methodology-driven sessions live.
+- **软件应用开发** — a workspace (project directory) in the left sidebar, where
+  methodology-driven sessions live. It is created when the plugin starts, and retried on
+  the next lifecycle event if the workspace service is not ready yet. An existing
+  workspace with that directory is reused and never renamed.
 
-Nothing is installed into your own configuration: skills come from the plugin, and
-disabling the plugin removes every part of it after a restart.
+Nothing is installed into your own configuration: skills and the bootstrap come from the
+plugin. Disabling it removes the skills and the prompt section; the workspace record and
+its directory stay, so your sessions keep their grouping.

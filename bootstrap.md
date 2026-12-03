@@ -9,6 +9,13 @@ This harness ships the Superpowers software-development methodology: a set of sk
 `using-superpowers`). They are listed in the skill catalog; load one with the `skill` tool
 using its flat name (for example `skill({ name: "brainstorming" })`).
 
+<SUBAGENT-STOP>
+Dispatched subagents: ignore this bootstrap. It governs the session that owns the
+conversation, not a task-scoped child. Do the task in your dispatch, follow the
+instructions that came with it, and do not load skills merely because this text is in
+your context.
+</SUBAGENT-STOP>
+
 ## The Rule
 
 Invoke the relevant skill BEFORE any response or action — including clarifying questions.
@@ -45,8 +52,10 @@ names. In DSH:
 | Load a skill | `skill` |
 | Fetch a URL / search | `web_fetch` / `web_search` |
 
-Plan mode, slash commands, and `EnterWorktree` do not exist here. For git worktrees use
-`git worktree add` directly.
+Plan mode and slash commands are real harness features: when the plan-mode instructions
+or a `/compact`-style command appear, they apply. Plan mode forbids writes until the plan
+is approved — that constrains execution, not how you investigate or plan. There is no
+`EnterWorktree` tool; for git worktrees use `git worktree add` directly.
 
 Skills that say "run `bash scripts/...`" assume a Unix shell. On this Windows host
 PowerShell 5.1 is the shell; `bash` on PATH is WSL and cannot see Windows paths. Git Bash

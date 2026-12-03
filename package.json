@@ -10,5 +10,8 @@
     "./icon": "./icon.svg"
   },
   "files": ["index.js", "bootstrap.md", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "skills"],
+  "scripts": {
+    "test": "node test/provider.test.js && node test/prompt.test.js && node test/workspace.test.js"
+  },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
