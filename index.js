@@ -115,11 +115,36 @@ async function ensureWorkspace(ctx, config) {
   try {
     mkdirSync(workspacePath, { recursive: true })
     const projects = await ctx.workspaceRegistry.list()
-    if (projects.some((project) => samePath(project.dir, workspacePath))) return
+    if (projects.some((project) => samePath(project.dir, workspacePath))) return true
     await ctx.workspaceRegistry.create(workspacePath, title)
+    return true
   } catch (error) {
     console.warn(`[superpowers] workspace "${title}" unavailable at ${workspacePath}: ${error.message}`)
+    return false
   }
+}
+
+const workspaceRuns = new WeakMap()
+
+/**
+ * Run the workspace check once per context. A failed attempt stays retryable, so a
+ * registry that is still opening its storage gets another chance on the next lifecycle
+ * event; a successful one never repeats.
+ */
+function scheduleWorkspace(ctx, config) {
+  const state = workspaceRuns.get(ctx) ?? { done: false, running: null }
+  workspaceRuns.set(ctx, state)
+  if (state.done) return Promise.resolve()
+  if (state.running) return state.running
+  state.running = ensureWorkspace(ctx, config)
+    .then((ok) => {
+      state.running = null
+      if (ok) state.done = true
+    })
+    .catch(() => {
+      state.running = null
+    })
+  return state.running
 }
 
 export function apply(ctx, config = {}) {
@@ -134,5 +159,8 @@ export function apply(ctx, config = {}) {
     text: bootstrapText,
   })
 
-  ctx.on('ready', () => ensureWorkspace(ctx, config))
+  const ensure = () => scheduleWorkspace(ctx, config)
+  ensure()
+  ctx.on('ready', ensure)
+  ctx.on('agent/created', ensure)
 }
