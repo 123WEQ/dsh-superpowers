@@ -8,6 +8,8 @@ development sessions.
 
 Built and tested against DSH `0.2.2-rc.5` on Windows.
 
+Repository: <https://github.com/123WEQ/dsh-superpowers>
+
 ## What it ships
 
 | Piece | How it is delivered |
@@ -36,7 +38,8 @@ Skills included: `brainstorming`, `writing-plans`, `executing-plans`,
 ## Install
 
 ```
-plugin_manager action=install_bundle target=<absolute path to this directory>
+git clone https://github.com/123WEQ/dsh-superpowers.git
+plugin_manager action=install_bundle target=<absolute path to the clone>
 ```
 
 or: **Plugins → Add plugin → this directory**. Restart or reload the app once

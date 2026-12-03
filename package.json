@@ -5,6 +5,12 @@
   "type": "module",
   "description": "Superpowers for DeepSeek Harness: 14 bundled skills, a system-prompt bootstrap, and a scoped dev Agent preset",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/123WEQ/dsh-superpowers.git"
+  },
+  "homepage": "https://github.com/123WEQ/dsh-superpowers#readme",
+  "bugs": { "url": "https://github.com/123WEQ/dsh-superpowers/issues" },
   "exports": {
     ".": { "default": "./index.js" },
     "./locale/*.json": "./locale/*.json",
