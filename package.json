@@ -1,0 +1,14 @@
+{
+  "name": "@local/dsh-superpowers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Superpowers software-development methodology: 14 skills, skill-discipline bootstrap, and a software-app workspace",
+  "exports": {
+    ".": { "default": "./index.js" },
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "bootstrap.md", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "skills"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

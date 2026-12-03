@@ -1,0 +1,98 @@
+import { readFile, readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { dirname, join, resolve, sep } from 'node:path'
+
+const PLUGIN_ROOT = dirname(fileURLToPath(import.meta.url))
+const DEFAULT_SKILLS_DIR = join(PLUGIN_ROOT, 'skills')
+
+/** Rank of a skill root bundled with an installed plugin. */
+const BUNDLED_SKILL_RANK = 600
+
+const PROVIDER_NAME = 'superpowers'
+
+/**
+ * Parse a SKILL.md into frontmatter fields and a body without the fence.
+ * Returns `{ ok: false, reason }` for anything the catalog cannot publish.
+ */
+function parseFrontmatter(text) {
+  const normalized = String(text).replace(/^\uFEFF/, '')
+  if (!normalized.startsWith('---')) return { ok: false, reason: 'missing frontmatter' }
+  const end = normalized.indexOf('\n---', 3)
+  if (end === -1) return { ok: false, reason: 'unterminated frontmatter' }
+  const block = normalized.slice(3, end)
+  const fields = {}
+  for (const line of block.split(/\r?\n/)) {
+    const match = /^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(line)
+    if (!match) continue
+    let value = match[2].trim()
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1)
+    }
+    fields[match[1]] = value
+  }
+  if (!fields.name || !fields.description) return { ok: false, reason: 'name and description are required' }
+  const body = normalized.slice(end + 4).replace(/^\s*\n/, '')
+  return { ok: true, name: fields.name, description: fields.description, body }
+}
+
+function summarize(parsed, dir, locator) {
+  return {
+    name: parsed.name,
+    description: parsed.description,
+    invocation: { modelInvocable: true, userInvocable: true },
+    provider: PROVIDER_NAME,
+    source: 'bundled',
+    rank: BUNDLED_SKILL_RANK,
+    resourceBase: { kind: 'directory', path: dir.split(sep).join('/') },
+    locator,
+  }
+}
+
+function createSkillProvider({ assetRoot, logger }) {
+  return {
+    name: PROVIDER_NAME,
+    async list() {
+      let entries
+      try {
+        entries = await readdir(assetRoot, { withFileTypes: true })
+      } catch (error) {
+        logger?.warn?.(`[superpowers] cannot read bundled skills at ${assetRoot}: ${error.message}`)
+        return { candidates: [], complete: false }
+      }
+      const candidates = []
+      let complete = true
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue
+        const dir = join(assetRoot, entry.name)
+        const locator = join(dir, 'SKILL.md')
+        let parsed
+        try {
+          parsed = parseFrontmatter(await readFile(locator, 'utf8'))
+        } catch (error) {
+          complete = false
+          logger?.warn?.(`[superpowers] skipping ${entry.name}: ${error.message}`)
+          continue
+        }
+        if (!parsed.ok) {
+          complete = false
+          logger?.warn?.(`[superpowers] skipping ${entry.name}: ${parsed.reason}`)
+          continue
+        }
+        candidates.push(summarize(parsed, dir, locator))
+      }
+      candidates.sort((a, b) => a.name.localeCompare(b.name))
+      return { candidates, complete }
+    },
+    async get(candidate) {
+      const parsed = parseFrontmatter(await readFile(candidate.locator, 'utf8'))
+      if (!parsed.ok) throw new Error(`[superpowers] cannot load ${candidate.name}: ${parsed.reason}`)
+      const { rank: _rank, locator: _locator, ...summary } = candidate
+      return { ...summary, content: parsed.body }
+    },
+  }
+}
+
+export function apply(ctx, config = {}) {
+  const assetRoot = config.assetRoot ? resolve(config.assetRoot) : DEFAULT_SKILLS_DIR
+  ctx.skills.registerProvider(() => createSkillProvider({ assetRoot, logger: ctx.logger }))
+}

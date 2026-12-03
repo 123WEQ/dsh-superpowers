@@ -1,0 +1,5 @@
+- insert:
+    - id: superpowers
+      name: '@local/dsh-superpowers'
+      config:
+        workspacePath: 'E:\dsh work\software-dev'
