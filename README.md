@@ -6,7 +6,8 @@ methodology to DSH: 14 behaviour-shaping skills, one bootstrap section in the
 system prompt, and a "开发模式" (dev) Agent preset that scopes all of it to
 development sessions.
 
-Built and tested against DSH `0.2.2-rc.5` on Windows.
+Built and tested against DSH `0.2.2-rc.5` on Windows. Requires DSH
+`>=0.2.2-rc.5 <0.3.0` — see [DSH version compatibility](#dsh-version-compatibility).
 
 Repository: <https://github.com/123WEQ/dsh-superpowers>
 
@@ -34,6 +35,33 @@ Skills included: `brainstorming`, `writing-plans`, `executing-plans`,
 - Windows + PowerShell 5.1 is what this was tested on. Nothing is
   Windows-only in the plugin, but the bootstrap text and the bundled SDD
   helper scripts assume a PowerShell/bash environment.
+
+## DSH version compatibility
+
+`package.json` declares `"engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" }`. DSH
+evaluates that range before installing or enabling the bundle and answers
+`incompatible-version` when it does not match; an exemption can be granted for
+one exact plugin/version/runtime triplet, at the cost of untested combinations.
+
+| DSH | Status | Reason |
+| --- | --- | --- |
+| `0.2.2-rc.5` | supported, verified | the preset is a copy of this release's `standard.patch.yml` and every referenced plugin ships |
+| `0.2.2-rc.1` … `0.2.1-rc.5` | blocked | one preset row, `@deepseek-ai/dsh-tool-office`, first ships in `0.2.2-rc.5` |
+| `0.2.0-*`, `0.1.7-*` | blocked, untested | additionally `dsh-tool-schedule` and `dsh-plugin-market` first ship in `0.2.1-rc.5`; the plugin's own API use is satisfied back to `0.1.7-rc.2` |
+| `< 0.1.7` | unsupported | no `@deepseek-ai/dsh-agent-preset` package exists, so a preset cannot be declared |
+
+The lower rows are blocked by **preset rows**, not by the plugin code: the
+`skills` / `systemPrompt` / `workspaceRegistry` calls this bundle makes all
+exist in `0.1.7-rc.2`. To run on an older release, delete the `tool-office` row
+from `cordis.patch.yml` (and, below `0.2.1-rc.5`, the `tool-schedule` and
+`plugin-market` rows too) and relax `engines.dsh`; `test/patch.test.js` will
+still require the rest of the standard tool set. Only `0.2.2-rc.5` has been run
+end to end here — the older rows are read from published manifests, not tested.
+
+The upper bound exists because the preset is a **copy** of one release's
+composition. After upgrading DSH past `0.3.0`, re-sync the list from
+`node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml`, re-run the
+tests, and widen the range.
 
 ## Install
 

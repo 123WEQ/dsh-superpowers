@@ -11,6 +11,7 @@
   },
   "homepage": "https://github.com/123WEQ/dsh-superpowers#readme",
   "bugs": { "url": "https://github.com/123WEQ/dsh-superpowers/issues" },
+  "engines": { "dsh": ">=0.2.2-rc.5 <0.3.0" },
   "exports": {
     ".": { "default": "./index.js" },
     "./locale/*.json": "./locale/*.json",
@@ -28,7 +29,7 @@
     "NOTICE.md"
   ],
   "scripts": {
-    "test": "node test/provider.test.js && node test/prompt.test.js && node test/workspace.test.js && node test/patch.test.js"
+    "test": "node test/provider.test.js && node test/prompt.test.js && node test/workspace.test.js && node test/patch.test.js && node test/manifest.test.js"
   },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
