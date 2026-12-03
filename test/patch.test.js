@@ -25,6 +25,24 @@ test('the inserted row is a preset declaration', () => {
   assert.match(patch, line(' {8}order: 10'))
 })
 
+test('the preset carries the standard tool composition, not just superpowers', () => {
+  // A preset declaration replaces the whole plugins list, so a preset that only
+  // lists superpowers ships a session with no shell, no file tools and no skill
+  // tool — brainstorming then cannot be invoked at all.
+  for (const name of [
+    '@deepseek-ai/dsh-tool-pwsh',
+    '@deepseek-ai/dsh-tool-fs',
+    '@deepseek-ai/dsh-tool-fs-search',
+    '@deepseek-ai/dsh-tool-skill',
+    '@deepseek-ai/dsh-skill-filesystem',
+    '@deepseek-ai/dsh-tool-todo',
+    '@deepseek-ai/dsh-tool-ask-user',
+    '@deepseek-ai/dsh-persona',
+  ]) {
+    assert.match(patch, line(` {12}name: '${name}'`), `missing ${name}`)
+  }
+})
+
 test('the preset mounts superpowers as a scoped plugin', () => {
   assert.match(patch, line(' {8}plugins:'))
   assert.match(patch, line(' {10}- id: superpowers'))
