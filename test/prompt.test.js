@@ -1,7 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { apply } from '../index.js'
+import { apply, inject } from '../index.js'
+
+test('declares every Cordis service the plugin touches', () => {
+  assert.deepEqual(inject, ['skills', 'systemPrompt', 'workspaceRegistry'])
+})
 
 test('registers a static bootstrap prompt section and no workspace side effects', () => {
   const sections = []

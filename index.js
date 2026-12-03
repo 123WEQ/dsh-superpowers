@@ -10,6 +10,9 @@ const BOOTSTRAP_SECTION_ORDER = 9000
 const DEFAULT_WORKSPACE_DIR = join(dirname(PLUGIN_ROOT), 'software-dev')
 const DEFAULT_WORKSPACE_TITLE = '软件应用开发'
 
+/** Cordis services read by this plugin; every `ctx.<name>` here must be listed. */
+export const inject = ['skills', 'systemPrompt', 'workspaceRegistry']
+
 /** Rank of a skill root bundled with an installed plugin. */
 const BUNDLED_SKILL_RANK = 600
 
