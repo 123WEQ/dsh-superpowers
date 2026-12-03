@@ -1,9 +1,12 @@
 import { readFile, readdir } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve, sep } from 'node:path'
 
 const PLUGIN_ROOT = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_SKILLS_DIR = join(PLUGIN_ROOT, 'skills')
+const BOOTSTRAP_FILE = join(PLUGIN_ROOT, 'bootstrap.md')
+const BOOTSTRAP_SECTION_ORDER = 9000
 
 /** Rank of a skill root bundled with an installed plugin. */
 const BUNDLED_SKILL_RANK = 600
@@ -95,4 +98,12 @@ function createSkillProvider({ assetRoot, logger }) {
 export function apply(ctx, config = {}) {
   const assetRoot = config.assetRoot ? resolve(config.assetRoot) : DEFAULT_SKILLS_DIR
   ctx.skills.registerProvider(() => createSkillProvider({ assetRoot, logger: ctx.logger }))
+
+  const bootstrapText = readFileSync(BOOTSTRAP_FILE, 'utf8').trim()
+  ctx.systemPrompt.section({
+    name: 'superpowers',
+    order: BOOTSTRAP_SECTION_ORDER,
+    interpolate: false,
+    text: bootstrapText,
+  })
 }
