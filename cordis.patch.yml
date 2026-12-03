@@ -1,5 +1,13 @@
 - insert:
-    - id: superpowers
-      name: '@local/dsh-superpowers'
+    - id: preset-dev
+      name: '@deepseek-ai/dsh-agent-preset'
       config:
-        workspacePath: 'E:\dsh work\software-dev'
+        id: dev
+        name: 开发模式
+        description: 带 superpowers 方法论的软件开发模式。
+        order: 10
+        plugins:
+          - id: superpowers
+            name: '@local/dsh-superpowers'
+            config:
+              workspacePath: 'E:\dsh work\software-dev'
