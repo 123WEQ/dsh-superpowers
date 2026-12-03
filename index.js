@@ -1,12 +1,14 @@
 import { readFile, readdir } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, join, resolve, sep } from 'node:path'
+import { dirname, join, normalize, resolve, sep } from 'node:path'
 
 const PLUGIN_ROOT = dirname(fileURLToPath(import.meta.url))
 const DEFAULT_SKILLS_DIR = join(PLUGIN_ROOT, 'skills')
 const BOOTSTRAP_FILE = join(PLUGIN_ROOT, 'bootstrap.md')
 const BOOTSTRAP_SECTION_ORDER = 9000
+const DEFAULT_WORKSPACE_DIR = join(dirname(PLUGIN_ROOT), 'software-dev')
+const DEFAULT_WORKSPACE_TITLE = '软件应用开发'
 
 /** Rank of a skill root bundled with an installed plugin. */
 const BUNDLED_SKILL_RANK = 600
@@ -95,6 +97,28 @@ function createSkillProvider({ assetRoot, logger }) {
   }
 }
 
+function samePath(a, b) {
+  return normalize(String(a)).toLowerCase() === normalize(String(b)).toLowerCase()
+}
+
+/**
+ * Give the methodology a home in the left workspace list: one project directory
+ * where sessions using these skills run. Never throws — a workspace that cannot
+ * be created must not break sessions.
+ */
+async function ensureWorkspace(ctx, config) {
+  const workspacePath = config.workspacePath ? resolve(config.workspacePath) : DEFAULT_WORKSPACE_DIR
+  const title = config.workspaceTitle ?? DEFAULT_WORKSPACE_TITLE
+  try {
+    mkdirSync(workspacePath, { recursive: true })
+    const projects = await ctx.workspaceRegistry.list()
+    if (projects.some((project) => samePath(project.dir, workspacePath))) return
+    await ctx.workspaceRegistry.create(workspacePath, title)
+  } catch (error) {
+    console.warn(`[superpowers] workspace "${title}" unavailable at ${workspacePath}: ${error.message}`)
+  }
+}
+
 export function apply(ctx, config = {}) {
   const assetRoot = config.assetRoot ? resolve(config.assetRoot) : DEFAULT_SKILLS_DIR
   ctx.skills.registerProvider(() => createSkillProvider({ assetRoot, logger: ctx.logger }))
@@ -106,4 +130,6 @@ export function apply(ctx, config = {}) {
     interpolate: false,
     text: bootstrapText,
   })
+
+  ctx.on('ready', () => ensureWorkspace(ctx, config))
 }

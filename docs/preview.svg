@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Superpowers detail preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101420"/>
+      <stop offset="1" stop-color="#1c2436"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" fill="url(#bg)"/>
+  <g font-family="Segoe UI, sans-serif">
+    <text x="40" y="66" fill="#f5b301" font-size="28" font-weight="700">Superpowers</text>
+    <text x="40" y="96" fill="#9aa7bd" font-size="14">14 skills · bootstrap · 软件应用开发 workspace</text>
+    <g fill="#f5b301">
+      <path d="M40 138 26 166h12l-3 18 20-28H43l2-18Z" transform="translate(0,60)"/>
+    </g>
+    <g fill="#dbe4f5" font-size="13">
+      <text x="40" y="150">brainstorming → writing-plans</text>
+      <text x="40" y="176">executing-plans / subagent-driven-development</text>
+      <text x="40" y="202">test-driven-development → code review</text>
+      <text x="40" y="228">verification-before-completion → finish</text>
+    </g>
+    <rect x="368" y="132" width="232" height="34" rx="8" fill="#243149" stroke="#3a4a66"/>
+    <text x="384" y="154" fill="#e8eefc" font-size="13">软件应用开发</text>
+    <rect x="368" y="178" width="232" height="34" rx="8" fill="#1a2334" stroke="#2b384f"/>
+    <text x="384" y="200" fill="#8fa0bd" font-size="13">session · plan · worktree</text>
+  </g>
+</svg>
