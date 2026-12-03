@@ -137,7 +137,11 @@
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: true
+          # Without config.workspacePath the plugin uses ../software-dev next to
+          # this package. Override it in your own profile patch if you want the
+          # workspace somewhere else:
+          #   config:
+          #     workspacePath: '<your-workspace-root>/software-dev'
+          #     workspaceTitle: 软件应用开发
           - id: superpowers
             name: '@local/dsh-superpowers'
-            config:
-              workspacePath: 'E:\dsh work\software-dev'

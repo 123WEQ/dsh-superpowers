@@ -1,17 +1,37 @@
-# Superpowers for DeepSeek Harness
+# dsh-superpowers
 
-A DSH bundle carrying the Superpowers software-development methodology: 14 bundled
-skills, a skill-discipline bootstrap injected as a system-prompt section, and the
-「软件应用开发」 workspace in the left sidebar.
+A [DeepSeek Harness](https://github.com/deepseek-ai) bundle that brings the
+[Superpowers](https://github.com/obra/superpowers) software-development
+methodology to DSH: 14 behaviour-shaping skills, one bootstrap section in the
+system prompt, and a "开发模式" (dev) Agent preset that scopes all of it to
+development sessions.
+
+Built and tested against DSH `0.2.2-rc.5` on Windows.
 
 ## What it ships
 
-- `skills/` — 14 `SKILL.md` skills, served by a bundled provider at rank 600, so they
-  need no files in `~/.dsh/skills` and survive reinstalls.
-- `bootstrap.md` — the discipline text registered through `ctx.systemPrompt.section()`.
-  Static and `interpolate: false`, so it survives compaction, unlike a user-role message.
-- A workspace record (default directory `../software-dev` next to this package, or
-  `config.workspacePath`) titled 「软件应用开发」.
+| Piece | How it is delivered |
+| --- | --- |
+| 14 skills | A bundled `SkillProvider` at rank 600 — no files in `~/.dsh/skills`, survives reinstalls and profile resets |
+| Bootstrap discipline | `ctx.systemPrompt.section()` (`order: 9000`, `interpolate: false`) — static, so it survives compaction; a user-role message would not |
+| 「软件应用开发」 workspace | `ctx.workspaceRegistry.create()` on activation, idempotent (path + case-insensitive match) |
+| 开发模式 preset | A `@deepseek-ai/dsh-agent-preset` declaration that mounts superpowers *inside* the preset scope |
+
+Skills included: `brainstorming`, `writing-plans`, `executing-plans`,
+`subagent-driven-development`, `test-driven-development`,
+`systematic-debugging`, `verification-before-completion`,
+`requesting-code-review`, `receiving-code-review`, `using-git-worktrees`,
+`finishing-a-development-branch`, `dispatching-parallel-agents`,
+`writing-skills`, `using-superpowers`.
+
+## Requirements
+
+- DSH with the `skills`, `systemPrompt` and (optionally) `workspace` services.
+  `workspaceRegistry` is **not** a hard dependency: on a headless profile the
+  workspace step is skipped with one warning and the skills still load.
+- Windows + PowerShell 5.1 is what this was tested on. Nothing is
+  Windows-only in the plugin, but the bootstrap text and the bundled SDD
+  helper scripts assume a PowerShell/bash environment.
 
 ## Install
 
@@ -19,32 +39,80 @@ skills, a skill-discipline bootstrap injected as a system-prompt section, and th
 plugin_manager action=install_bundle target=<absolute path to this directory>
 ```
 
-or Plugins → Add plugin → this directory. A linked install is already registered in this
-profile as `@local/dsh-superpowers`.
+or: **Plugins → Add plugin → this directory**. Restart or reload the app once
+so the preset shows up in **Settings → Agent 预设 → 自定义**.
 
-## Verify
+Uninstall with `plugin_manager action=set_bundle target=@local/dsh-superpowers
+enabled=false`, or remove the bundle from the profile.
 
-- A session's skill catalog lists `brainstorming`, `writing-plans`, … (14 names).
-- A fresh session that says “Let's make a react todo list” loads `brainstorming` before
-  writing code.
-- Disabling the bundle removes both the skills and the prompt section; enabling it brings
-  them back without a restart.
+## The 开发模式 preset
 
-## Test
+`cordis.patch.yml` inserts one `@deepseek-ai/dsh-agent-preset` row whose
+`plugins` list is a **full copy of DSH's standard preset**, with superpowers
+appended as the last row:
+
+```yaml
+- id: superpowers
+  name: '@local/dsh-superpowers'
+  # optional:
+  # config:
+  #   workspacePath: 'D:\code\software-dev'
+  #   workspaceTitle: 软件应用开发
+```
+
+Two consequences worth knowing:
+
+1. **A preset declaration replaces the whole plugin list.** A preset that
+   lists only superpowers gives you a session with no shell, no file tools and
+   no `skill` tool — brainstorming can never fire. `test/patch.test.js` guards
+   against that regression.
+2. **The copy drifts when DSH is upgraded.** Re-sync from
+   `node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml` after an
+   upgrade; the test asserts the tool rows that matter, not the whole file.
+
+Sessions that were created before the preset existed keep their old
+composition. Presets apply to new sessions.
+
+## Configuration
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `assetRoot` | this package's `skills/` | Directory holding `<name>/SKILL.md` bundles |
+| `workspacePath` | `../software-dev` next to the package | Directory registered as the 「软件应用开发」 workspace |
+| `workspaceTitle` | `软件应用开发` | Workspace title; an existing workspace at that path is reused and keeps its own title |
+
+## Tests
 
 ```
 node test/provider.test.js
 node test/prompt.test.js
 node test/workspace.test.js
+node test/patch.test.js
 ```
 
-Run the files one at a time: `node --test` spawns child processes, which the DSH
-workspace sandbox blocks with `spawn EPERM`.
+Plain `node:test`, no dependencies, no network. Run the files directly:
+`node --test` spawns child processes, which some sandboxes block.
 
-## Notes
+## Verify by hand
 
-- `config.assetRoot` must be absolute; it defaults to this package's `skills/`.
-- The workspace is optional: hosts without `ctx.workspaceRegistry` (headless/CLI) still
-  get the skills and the bootstrap, and log one warning.
-- A malformed `SKILL.md` is omitted from the catalog (persistent, cached); an unreadable
-  one marks the observation transient so the registry retries.
+1. Open a **开发模式** session and ask: `Let's make a react todo list`.
+   `brainstorming` must load and ask questions *before* any code is written.
+2. Open a **标准模式** session: the 14 skills must not appear in the skill
+   catalog and the bootstrap section must not be in the system prompt.
+3. Disable the bundle: skills and prompt section disappear together.
+
+## Known limitations
+
+- The workspace record exists from the moment the preset first activates, but
+  a third-party sidebar (`dsh-better-sidebar`) lists workspaces by session, so
+  an empty workspace has no row until a session runs in it.
+- The workspace does not become the session's working directory; DSH decides
+  that per session.
+- `locale/*.json` still titles the plugin "Superpowers"; only the workspace is
+  named 「软件应用开发」.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The skills are derived from Superpowers by Jesse
+Vincent (MIT); see [NOTICE.md](NOTICE.md) for the exact provenance and the
+changes made.

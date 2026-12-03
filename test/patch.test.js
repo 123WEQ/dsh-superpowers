@@ -47,7 +47,13 @@ test('the preset mounts superpowers as a scoped plugin', () => {
   assert.match(patch, line(' {8}plugins:'))
   assert.match(patch, line(' {10}- id: superpowers'))
   assert.match(patch, line(" {12}name: '@local/dsh-superpowers'"))
-  assert.match(patch, line(" {14}workspacePath: 'E:\\\\dsh work\\\\software-dev'"))
+})
+
+test('the shipped patch carries no machine-specific path', () => {
+  // The public copy must install anywhere; workspacePath belongs in the
+  // installer's own profile patch, not in the bundle.
+  assert.doesNotMatch(patch, /[A-Za-z]:\\\\/, 'absolute Windows path in shipped patch')
+  assert.doesNotMatch(patch, /[A-Za-z]:\\/, 'absolute Windows path in shipped patch')
 })
 
 test('superpowers is not also mounted at Host level', () => {

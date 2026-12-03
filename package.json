@@ -3,15 +3,26 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Superpowers software-development methodology: 14 skills, skill-discipline bootstrap, and a software-app workspace",
+  "description": "Superpowers for DeepSeek Harness: 14 bundled skills, a system-prompt bootstrap, and a scoped dev Agent preset",
+  "license": "MIT",
   "exports": {
     ".": { "default": "./index.js" },
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "bootstrap.md", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "skills"],
+  "files": [
+    "index.js",
+    "bootstrap.md",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "skills",
+    "LICENSE",
+    "NOTICE.md"
+  ],
   "scripts": {
-    "test": "node test/provider.test.js && node test/prompt.test.js && node test/workspace.test.js"
+    "test": "node test/provider.test.js && node test/prompt.test.js && node test/workspace.test.js && node test/patch.test.js"
   },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
